@@ -364,7 +364,7 @@ const fallbackVehicles = [
                 >
                   <div className="service-icon-wrapper">
                     {s.image ? (
-                      <img src={s.image} alt="" className="service-icon-img" loading="lazy" />
+                      <img src={s.image} alt="" className="service-icon-img" loading="lazy" onError={(e) => { e.currentTarget.replaceWith(Object.assign(document.createElement('span'), { className: 'service-icon-fallback', textContent: (s.title || '?').trim().charAt(0) })); }} />
                     ) : IconComp ? (
                       <IconComp size={22} color="#06282A" />
                     ) : null}

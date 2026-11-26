@@ -186,3 +186,6 @@
   .zicab-landing .home-page .driver-card { flex-basis: 78vw; max-width: 300px; }
   .zicab-landing .home-page .why-us-section { padding: calc(5vw + 40px) 0 64px; }
 }
+
+/* shown when a service's icon image is missing on the server */
+.zicab-landing .home-page .service-icon-fallback { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 22px; line-height: 1; color: #06282A; }
