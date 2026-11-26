@@ -23,7 +23,7 @@ const serviceCategoryOptions = [
   { value: 'outstation', label: 'Outstation' },
   { value: 'delivery', label: 'Delivery' },
   { value: 'pooling', label: 'Pooling' },
-  { value: 'airport', label: 'Zi Airport' },
+  { value: 'airport', label: 'Appzeto Airport' },
 ];
 
 const normalizeTransportTypeForSelect = (value, options = []) => {

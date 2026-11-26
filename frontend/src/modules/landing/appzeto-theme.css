@@ -1,0 +1,52 @@
+/* Appzeto theme for the public website (taxi.buytogetherindia.com copy).
+   Loaded after landing.css: swaps the palette and fonts, and restyles the shared
+   top menu and footer to match the Appzeto look. Scoped to .zicab-landing. */
+@import '@fontsource/baloo-2/700.css';
+@import '@fontsource/baloo-2/800.css';
+@import '@fontsource/mukta/400.css';
+@import '@fontsource/mukta/600.css';
+@import '@fontsource/mukta/700.css';
+
+:root {
+  --primary-navy: #06282A;
+  --navy-dark: #06282A;
+  --navy-card: #0D3A3E;
+  --navy-deep: #041D1F;
+  --primary-teal: #06A4A5;
+  --teal-hover: #078D8E;
+  --teal-light: rgba(6, 164, 165, 0.12);
+  --teal-ink: #077576;
+  --bg-light: #F3FAF8;
+  --bg-white: #F3FAF8;
+  --text-dark: #06282A;
+  --text-body: #2B5254;
+  --font-main: 'Mukta', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Baloo 2', 'Mukta', -apple-system, BlinkMacSystemFont, sans-serif;
+  --shadow-teal: 4px 4px 0 #06282A;
+}
+
+.zicab-landing { background: #F3FAF8; color: #06282A; font-family: var(--font-main); }
+
+/* top menu: light, ink text, yellow pill for the current page */
+html body .zicab-landing .navbar-header { background-color: #F3FAF8; border-bottom: 2px solid #06282A; box-shadow: none; }
+html body .zicab-landing .logo-zi { color: #06282A; font-family: 'Baloo 2', sans-serif; font-weight: 800; }
+html body .zicab-landing .logo-cab { color: #06A4A5; font-family: 'Baloo 2', sans-serif; font-weight: 800; }
+html body .zicab-landing .logo-tagline { color: #2B5254; }
+html body .zicab-landing .nav-link-btn { color: #06282A; font-family: 'Baloo 2', sans-serif; font-weight: 700; border-radius: 10px; }
+html body .zicab-landing .nav-link-btn:hover { color: #06282A; background: #DDF3EC; }
+html body .zicab-landing .nav-link-btn.active { color: #06282A; background: #FAFD0F; }
+html body .zicab-landing .nav-link-btn .active-dot { display: none; }
+html body .zicab-landing .nav-book-btn { border: 2px solid #06282A; box-shadow: 3px 3px 0 #06282A; background: #06A4A5; color: #06282A; font-family: 'Baloo 2', sans-serif; font-weight: 800; border-radius: 12px; }
+html body .zicab-landing .nav-book-btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #06282A; }
+html body .zicab-landing .mobile-toggle-btn { color: #06282A; border: 2px solid #06282A; border-radius: 10px; background: #FAFD0F; }
+html body .zicab-landing .mobile-drawer { background: #F3FAF8; }
+html body .zicab-landing .mobile-nav-item { color: #06282A; font-family: 'Baloo 2', sans-serif; font-weight: 700; }
+html body .zicab-landing .mobile-nav-item.active { background: #FAFD0F; color: #06282A; }
+
+/* footer: deep ink with yellow headings */
+html body .zicab-landing .footer-container { background-color: #06282A; color: #B9D6D4; border-top: 4px solid #FAFD0F; }
+html body .zicab-landing .footer-heading { color: #FAFD0F; font-family: 'Baloo 2', sans-serif; font-weight: 800; }
+html body .zicab-landing .footer-links a, html body .zicab-landing .footer-links button, html body .zicab-landing .footer-inline-link { color: #D6ECEA; }
+html body .zicab-landing .footer-links a:hover, html body .zicab-landing .footer-links button:hover, html body .zicab-landing .footer-inline-link:hover { color: #FAFD0F; }
+html body .zicab-landing .footer-city-pill, html body .zicab-landing .trust-pill { border-color: #2A8C68; color: #D6ECEA; }
+html body .zicab-landing .footer-bottom { border-top-color: rgba(255, 255, 255, 0.12); }

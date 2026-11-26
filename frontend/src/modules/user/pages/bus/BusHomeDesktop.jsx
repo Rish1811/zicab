@@ -27,7 +27,7 @@ const NAV_LABELS = {
   home: 'Home',
   about: 'About Us',
   services: 'Services',
-  bus: 'Zi Bus',
+  bus: 'Appzeto Bus',
   corporate: 'Corporate',
   partner: 'Partner',
   driver: 'Driver',
@@ -52,7 +52,7 @@ const pictureFor = (toCity = '') => CITY_PICTURES.find(([pattern]) => pattern.te
 const ROUTES_SHOWN = 3;
 const BANNER_SECONDS = 5;
 
-/// The ZI Bus search page. For signed-in riders on a computer it sits above the
+/// The Appzeto Bus search page. For signed-in riders on a computer it sits above the
 /// app's phone shell so it can use the full width (below 1024px BusHome shows the
 /// phone layout). `embedded` is the public website page, inside the site's own
 /// menu and footer, at every screen size.
@@ -84,7 +84,7 @@ const BusHomeDesktop = ({
   onRouteSearch,
 }) => {
   const [showAllRoutes, setShowAllRoutes] = useState(false);
-  // Admin's Zi Bus banners take turns in the hero; the bundled coach until there are some.
+  // Admin's Appzeto Bus banners take turns in the hero; the bundled coach until there are some.
   const slides = heroImages.length ? heroImages : [heroBus];
   const [tick, setTick] = useState(0);
   const slide = tick % slides.length;
@@ -95,7 +95,7 @@ const BusHomeDesktop = ({
   }, [slides.length]);
   const visibleRoutes = showAllRoutes ? routes : routes.slice(0, ROUTES_SHOWN);
   const { settings } = useSettings();
-  const logo = settings.general?.logo || '/zicab-logo.jpg';
+  const logo = settings.general?.logo || '/appzeto-logo.svg';
 
   const citySelect = (value, onChange, label) => (
     <select className="zbd-input" value={value} onChange={(event) => onChange(event.target.value)} aria-label={label}>
@@ -133,7 +133,7 @@ const BusHomeDesktop = ({
             key={image}
             className={`zbd-hero-bus ${index === slide ? 'is-shown' : ''}`}
             src={image}
-            alt={index === slide ? 'ZI Bus' : ''}
+            alt={index === slide ? 'Appzeto Bus' : ''}
             aria-hidden={index !== slide}
           />
         ))}

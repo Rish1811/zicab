@@ -1,6 +1,6 @@
 import React from 'react';
 
-/// The ZI Bus coach on the night road, in the same navy and yellow as the
+/// The Appzeto Bus coach on the night road, in the same navy and yellow as the
 /// rider's bus pages. Drawn rather than a photo, so it stays sharp at any size.
 const BusPortalHero = () => (
   <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-[#0a1a33] to-[#123266]" aria-hidden="true">

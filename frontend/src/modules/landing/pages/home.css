@@ -1,0 +1,188 @@
+/* Appzeto Taxi homepage, in the Appzeto look: light ground, ink outlines with a slipped
+   shadow, teal and yellow, Baloo 2 headings over Mukta. Scoped to the homepage. */
+.zicab-landing .home-page {
+  --ink: #06282A; --teal: #06A4A5; --teal-ink: #077576; --yellow: #FAFD0F; --green: #33A77A;
+  --mist: #DDF3EC; --light: #F3FAF8; --soft: #2B5254; --slip: 5px;
+  --head: 'Baloo 2', system-ui, sans-serif; --body: 'Mukta', system-ui, sans-serif;
+  background: var(--light); color: var(--ink); font-family: var(--body);
+}
+.zicab-landing .home-page h1, .zicab-landing .home-page h2, .zicab-landing .home-page h3, .zicab-landing .home-page h4 { font-family: var(--head); font-weight: 800; color: inherit; letter-spacing: -0.01em; }
+
+/* buttons */
+.zicab-landing .home-page .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 24px; border: 2px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); font: 800 17px/1.1 var(--head); cursor: pointer; transition: transform .15s, box-shadow .15s; text-decoration: none; }
+.zicab-landing .home-page .btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+.zicab-landing .home-page .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.zicab-landing .home-page .btn-teal { background: var(--teal); color: var(--ink); }
+.zicab-landing .home-page .btn-outline-light { background: #fff; color: var(--ink); }
+.zicab-landing .home-page .btn-outline-teal { background: var(--yellow); color: var(--ink); }
+.zicab-landing .home-page .btn-sm { padding: 8px 14px; font-size: 14px; box-shadow: 3px 3px 0 var(--ink); border-radius: 10px; }
+.zicab-landing .home-page .w-full { width: 100%; }
+
+/* section scaffolding */
+.zicab-landing .home-page .section-padding { padding: 96px 0; }
+.zicab-landing .home-page .section-title-group { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 40px; }
+.zicab-landing .home-page .eyebrow { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 10px; font: 800 14px var(--head); letter-spacing: .18em; text-transform: uppercase; color: var(--teal-ink); }
+.zicab-landing .home-page .eyebrow-num { padding: 2px 8px; border-radius: 8px; background: var(--ink); color: var(--yellow); letter-spacing: 0; }
+.zicab-landing .home-page .section-title { margin: 0; font: 800 clamp(34px, 4vw, 56px)/1.05 var(--head); color: var(--ink); }
+.zicab-landing .home-page .section-title.light { color: #fff; }
+.zicab-landing .home-page .section-sub, .zicab-landing .home-page .section-sub-dark { margin: 12px 0 0; font-size: 18px; color: var(--soft); max-width: 40em; }
+.zicab-landing .home-page .section-link { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--ink); font: 800 17px var(--head); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; cursor: pointer; white-space: nowrap; }
+
+/* hero */
+.zicab-landing .home-page .hero-section { position: relative; overflow: hidden; padding: 64px 0 96px; background: var(--light); color: var(--ink); }
+.zicab-landing .home-page .hero-panel { position: absolute; top: 0; bottom: 0; right: 0; width: 52%; background: var(--yellow); clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%); }
+.zicab-landing .home-page .hero-backdrop-glow { display: none; }
+.zicab-landing .home-page .hero-container { position: relative; display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; }
+.zicab-landing .home-page .hero-title { margin: 0 0 18px; font: 800 clamp(42px, 5.6vw, 80px)/1.02 var(--head); color: var(--ink); }
+.zicab-landing .home-page .hero-line { display: block; overflow: hidden; padding-bottom: .08em; }
+.zicab-landing .home-page .hero-word { display: inline-block; }
+.zicab-landing .home-page .teal-text { color: var(--teal); }
+.zicab-landing .home-page .hero-subtitle { margin: 0 0 28px; max-width: 34em; font-size: 20px; line-height: 1.55; color: var(--soft); }
+.zicab-landing .home-page .hero-cta-group { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 28px; }
+.zicab-landing .home-page .hero-trust-badges { display: flex; flex-wrap: wrap; gap: 10px; }
+.zicab-landing .home-page .badge-item { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; font: 700 15px var(--body); }
+.zicab-landing .home-page .booking-card { padding: 22px; border: 2px solid var(--ink); border-radius: 24px; background: #fff; box-shadow: var(--slip) var(--slip) 0 var(--ink); }
+.zicab-landing .home-page .booking-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 18px; padding: 5px; border: 2px solid var(--ink); border-radius: 14px; background: var(--mist); }
+.zicab-landing .home-page .b-tab { padding: 9px 4px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: 800 14px/1.15 var(--head); cursor: pointer; }
+.zicab-landing .home-page .b-tab.active { background: var(--ink); color: var(--yellow); }
+.zicab-landing .home-page .booking-form { display: grid; gap: 14px; }
+.zicab-landing .home-page .field-group label { display: block; margin-bottom: 6px; font: 700 14px var(--body); color: var(--ink); }
+.zicab-landing .home-page .field-input-wrap { position: relative; }
+.zicab-landing .home-page .field-input-wrap input, .zicab-landing .home-page .field-input-wrap select { width: 100%; padding: 12px 40px 12px 14px; border: 2px solid var(--ink); border-radius: 12px; background: var(--light); color: var(--ink); font: 500 16px var(--body); outline: none; }
+.zicab-landing .home-page .field-input-wrap input:focus, .zicab-landing .home-page .field-input-wrap select:focus { background: #fff; box-shadow: 0 0 0 3px var(--teal); }
+.zicab-landing .home-page .field-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.zicab-landing .home-page .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.zicab-landing .home-page .booking-submit-btn { width: 100%; margin-top: 4px; }
+
+/* services */
+.zicab-landing .home-page .services-section { background: var(--light); }
+.zicab-landing .home-page .services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
+.zicab-landing .home-page .service-card { padding: 22px; border: 2px solid var(--ink); border-radius: 20px; background: #fff; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.zicab-landing .home-page .service-card:nth-child(4n+1) { background: var(--yellow); }
+.zicab-landing .home-page .service-card:nth-child(4n+2) { background: var(--mist); }
+.zicab-landing .home-page .service-card:nth-child(4n+4) { background: #BFEDEB; }
+.zicab-landing .home-page .service-card:hover { transform: translate(-3px, -3px) rotate(-1deg); box-shadow: 7px 7px 0 var(--ink); }
+.zicab-landing .home-page .service-icon-wrapper { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 14px; overflow: hidden; border: 2px solid var(--ink); border-radius: 16px; background: #fff; }
+.zicab-landing .home-page .service-icon-img { width: 100%; height: 100%; object-fit: cover; }
+.zicab-landing .home-page .service-card-title { margin: 0 0 6px; font-size: 22px; line-height: 1.1; }
+.zicab-landing .home-page .service-card-desc { margin: 0; font-size: 15px; line-height: 1.45; color: var(--soft); }
+
+/* why us: a teal band with a slanted top */
+.zicab-landing .home-page .why-us-section { padding: calc(5vw + 64px) 0 100px; background: var(--teal); clip-path: polygon(0 0, 100% 5vw, 100% 100%, 0 100%); }
+.zicab-landing .home-page .why-us-section .section-title { color: var(--ink); margin-bottom: 36px; }
+.zicab-landing .home-page .why-us-section .eyebrow { color: var(--ink); }
+.zicab-landing .home-page .why-us-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.zicab-landing .home-page .why-us-card { display: flex; gap: 14px; padding: 20px; border: 2px solid var(--ink); border-radius: 18px; background: #fff; box-shadow: 4px 4px 0 var(--ink); }
+.zicab-landing .home-page .why-icon-box { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border: 2px solid var(--ink); border-radius: 12px; background: var(--yellow); }
+.zicab-landing .home-page .why-title { margin: 0 0 4px; font-size: 20px; }
+.zicab-landing .home-page .why-desc { margin: 0; font-size: 15px; line-height: 1.45; color: var(--soft); }
+
+/* vehicles: a looping strip on desktop, a swipeable rail on touch screens */
+.zicab-landing .home-page .vehicles-marquee { --marquee-gap: 20px; display: flex; gap: var(--marquee-gap); overflow: hidden; padding: 4px 0 10px; mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
+.zicab-landing .home-page .vehicles-track { display: flex; flex-shrink: 0; gap: var(--marquee-gap); animation: az-marquee 42s linear infinite; }
+.zicab-landing .home-page .vehicles-marquee:hover .vehicles-track { animation-play-state: paused; }
+.zicab-landing .home-page .vehicles-track > .vehicle-card { flex: 0 0 250px; }
+.zicab-landing .home-page .vehicle-card { overflow: hidden; border: 2px solid var(--ink); border-radius: 20px; background: #fff; box-shadow: 4px 4px 0 var(--ink); }
+.zicab-landing .home-page .vehicle-img-container { position: relative; aspect-ratio: 4 / 3; border-bottom: 2px solid var(--ink); background: var(--mist); }
+.zicab-landing .home-page .vehicle-img { width: 100%; height: 100%; object-fit: cover; }
+.zicab-landing .home-page .vehicle-type-badge { position: absolute; left: 12px; top: 12px; padding: 2px 10px; border: 2px solid var(--ink); border-radius: 8px; background: var(--yellow); font: 800 13px var(--head); }
+.zicab-landing .home-page .vehicle-card-body { padding: 16px; }
+.zicab-landing .home-page .vehicle-name { margin: 0 0 8px; font-size: 19px; line-height: 1.15; }
+.zicab-landing .home-page .vehicle-specs { display: flex; gap: 14px; margin-bottom: 12px; font-size: 14px; color: var(--soft); }
+.zicab-landing .home-page .vehicle-specs span { display: inline-flex; align-items: center; gap: 5px; }
+.zicab-landing .home-page .vehicle-price-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.zicab-landing .home-page .price-num { font: 800 24px var(--head); }
+.zicab-landing .home-page .price-unit { font-size: 14px; color: var(--soft); }
+
+/* drivers: ink band */
+.zicab-landing .home-page .drivers-section { background: var(--ink); color: #fff; }
+.zicab-landing .home-page .drivers-section .eyebrow { color: var(--yellow); }
+.zicab-landing .home-page .drivers-section .eyebrow-num { background: var(--yellow); color: var(--ink); }
+.zicab-landing .home-page .drivers-section .section-sub { color: #B9D6D4; }
+.zicab-landing .home-page .drivers-section .section-link { color: var(--yellow); }
+.zicab-landing .home-page .drivers-grid { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 14px; scrollbar-width: none; }
+.zicab-landing .home-page .drivers-grid::-webkit-scrollbar { display: none; }
+.zicab-landing .home-page .driver-card { flex: 0 0 264px; scroll-snap-align: start; padding: 20px; border: 2px solid var(--ink); border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 5px 5px 0 var(--teal); }
+.zicab-landing .home-page .driver-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.zicab-landing .home-page .avatar.driver-photo { position: relative; display: grid; place-items: center; width: 64px; height: 64px; overflow: hidden; border: 2px solid var(--ink); border-radius: 50%; background: var(--yellow); font: 800 22px var(--head); }
+.zicab-landing .home-page .driver-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.zicab-landing .home-page .driver-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border: 2px solid var(--ink); border-radius: 99px; background: var(--mist); font: 800 12px var(--head); }
+.zicab-landing .home-page .driver-badge.top { background: var(--yellow); }
+.zicab-landing .home-page .driver-name { margin: 0 0 4px; font-size: 21px; }
+.zicab-landing .home-page .driver-rating { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 15px; }
+.zicab-landing .home-page .driver-meta { display: grid; gap: 6px; font-size: 14px; color: var(--soft); }
+.zicab-landing .home-page .dm-row { display: flex; align-items: center; gap: 8px; }
+
+/* cities */
+.zicab-landing .home-page .cities-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+.zicab-landing .home-page .city-card { padding: 18px; border: 2px solid var(--ink); border-radius: 18px; background: #fff; box-shadow: 4px 4px 0 var(--ink); }
+.zicab-landing .home-page .city-card:first-child { background: var(--yellow); }
+.zicab-landing .home-page .city-icon { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 10px; border: 2px solid var(--ink); border-radius: 12px; background: var(--mist); }
+.zicab-landing .home-page .city-card h3 { margin: 0; font-size: 21px; }
+.zicab-landing .home-page .city-card span { font-size: 14px; color: var(--soft); }
+
+/* advertise call-out */
+.zicab-landing .home-page .advertise-teaser { padding: 0 0 96px; }
+.zicab-landing .home-page .advertise-teaser-inner { display: flex; justify-content: space-between; align-items: center; gap: 32px; padding: 40px 48px; border: 2px solid var(--ink); border-radius: 24px; background: var(--yellow); box-shadow: var(--slip) var(--slip) 0 var(--ink); }
+.zicab-landing .home-page .at-tag { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; padding: 4px 12px; border-radius: 99px; background: var(--ink); color: var(--yellow); font: 800 14px var(--head); }
+.zicab-landing .home-page .at-title { margin: 0 0 10px; font: 800 clamp(30px, 3.4vw, 46px)/1.05 var(--head); }
+.zicab-landing .home-page .at-desc { margin: 0; max-width: 40em; font-size: 17px; color: var(--ink); }
+.zicab-landing .home-page .at-btn { flex: none; }
+
+/* partners + app download */
+.zicab-landing .home-page .trusted-app-section { padding: 0 0 96px; }
+.zicab-landing .home-page .trusted-heading { margin: 0 0 20px; font-size: 26px; text-align: center; }
+.zicab-landing .home-page .partners-marquee { --marquee-gap: 16px; display: flex; gap: var(--marquee-gap); overflow: hidden; pointer-events: none; padding: 4px 0 8px; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.zicab-landing .home-page .partners-track { display: flex; flex-shrink: 0; gap: var(--marquee-gap); animation: az-marquee 32s linear infinite; }
+.zicab-landing .home-page .partner-logo-item { display: grid; flex: none; min-width: 180px; padding: 12px 22px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; box-shadow: 3px 3px 0 var(--ink); text-align: center; }
+.zicab-landing .home-page .p-title { font: 800 17px var(--head); }
+.zicab-landing .home-page .p-sub { font-size: 13px; color: var(--soft); }
+.zicab-landing .home-page .app-download-banner { position: relative; display: grid; grid-template-columns: 1.3fr .7fr; align-items: center; gap: 32px; margin-top: 56px; padding: 48px 56px; overflow: hidden; border-radius: 28px; background: var(--ink); color: #fff; }
+.zicab-landing .home-page .app-banner-title { margin: 0 0 8px; font: 800 clamp(32px, 3.6vw, 50px)/1.05 var(--head); color: var(--yellow); }
+.zicab-landing .home-page .app-banner-desc { margin: 0; font-size: 18px; color: #B9D6D4; }
+.zicab-landing .home-page .app-store-btns { display: flex; align-items: center; gap: 16px; margin-top: 24px; }
+.zicab-landing .home-page .qr-box { display: grid; place-items: center; width: 84px; height: 84px; border: 2px solid var(--yellow); border-radius: 14px; background: #fff; }
+.zicab-landing .home-page .store-btns-column { display: grid; gap: 10px; }
+.zicab-landing .home-page .store-btn { display: grid; min-width: 170px; padding: 7px 18px; border: 2px solid #fff; border-radius: 12px; color: #fff; text-decoration: none; }
+.zicab-landing .home-page a.store-btn:hover { background: #fff; color: var(--ink); }
+.zicab-landing .home-page .st-sub { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+.zicab-landing .home-page .st-name { font: 800 18px var(--head); }
+.zicab-landing .home-page .mockup-phone { width: 190px; height: 380px; margin: 0 auto; padding: 36px 10px; border: 3px solid #fff; border-radius: 28px; background: var(--green); box-shadow: 8px 8px 0 var(--teal); }
+.zicab-landing .home-page .mockup-screen { display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding: 18px 14px; border-radius: 6px; background: var(--yellow); color: var(--ink); }
+.zicab-landing .home-page .m-logo { font: 800 24px var(--head); }
+.zicab-landing .home-page .m-tag { margin: 0 0 12px; font: 800 20px/1.1 var(--head); }
+.zicab-landing .home-page .m-btn { padding: 10px; border-radius: 10px; background: var(--ink); color: var(--yellow); font: 800 15px var(--head); text-align: center; }
+
+@keyframes az-marquee { from { transform: translateX(0); } to { transform: translateX(calc(-100% - var(--marquee-gap))); } }
+@media (prefers-reduced-motion: reduce) {
+  .zicab-landing .home-page .vehicles-track, .zicab-landing .home-page .partners-track { animation: none; }
+  .zicab-landing .home-page .vehicles-marquee { overflow-x: auto; }
+}
+@media (hover: none), (max-width: 768px) {
+  .zicab-landing .home-page .vehicles-marquee { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; mask-image: none; -webkit-mask-image: none; margin: 0 -16px; padding: 4px 16px 14px; }
+  .zicab-landing .home-page .vehicles-marquee::-webkit-scrollbar { display: none; }
+  .zicab-landing .home-page .vehicles-track { animation: none; }
+  .zicab-landing .home-page .vehicles-track[aria-hidden='true'] { display: none; }
+  .zicab-landing .home-page .vehicles-track > .vehicle-card { scroll-snap-align: start; flex-basis: 72vw; max-width: 280px; }
+}
+@media (max-width: 1024px) {
+  .zicab-landing .home-page .hero-container { grid-template-columns: 1fr; gap: 36px; }
+  .zicab-landing .home-page .hero-panel { width: 100%; top: auto; height: 58%; clip-path: polygon(0 48px, 100% 0, 100% 100%, 0 100%); }
+  .zicab-landing .home-page .app-download-banner { grid-template-columns: 1fr; }
+  .zicab-landing .home-page .app-banner-right { display: none; }
+}
+@media (max-width: 768px) {
+  .zicab-landing .home-page .section-padding { padding: 64px 0; }
+  .zicab-landing .home-page .section-title-group { flex-direction: column; align-items: flex-start; margin-bottom: 28px; }
+  .zicab-landing .home-page .hero-section { padding: 32px 0 56px; }
+  .zicab-landing .home-page .hero-subtitle { font-size: 17px; }
+  .zicab-landing .home-page .hero-cta-group .btn { flex: 1 1 auto; }
+  .zicab-landing .home-page .booking-card { padding: 16px; }
+  .zicab-landing .home-page .booking-tabs { grid-template-columns: 1fr 1fr; }
+  .zicab-landing .home-page .field-row { grid-template-columns: 1fr; }
+  .zicab-landing .home-page .advertise-teaser-inner { flex-direction: column; align-items: flex-start; padding: 28px 22px; }
+  .zicab-landing .home-page .app-download-banner { padding: 32px 22px; margin-top: 40px; }
+  .zicab-landing .home-page .app-store-btns { flex-wrap: wrap; }
+  .zicab-landing .home-page .driver-card { flex-basis: 78vw; max-width: 300px; }
+  .zicab-landing .home-page .why-us-section { padding: calc(5vw + 40px) 0 64px; }
+}
