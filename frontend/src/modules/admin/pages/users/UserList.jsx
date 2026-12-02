@@ -305,7 +305,7 @@ const UserList = () => {
               }}
               className="border border-gray-200 rounded-lg px-3 py-2 text-sm font-bold text-gray-800 bg-white focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 outline-none transition-colors"
             >
-              {[10, 25, 50].map((value) => (
+              {[10, 25, 50, 100, 250, 500, 1000].map((value) => (
                 <option key={value} value={value}>{value}</option>
               ))}
             </select>
