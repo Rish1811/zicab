@@ -259,9 +259,9 @@ const DriverList = ({ mode = 'approved' }) => {
                 onChange={(e) => setItemsPerPage(parseInt(e.target.value, 10))}
                 className="border border-gray-200 rounded-md px-1.5 py-1 text-xs text-gray-700 font-semibold focus:outline-none focus:ring-1 focus:ring-yellow-400 focus:border-yellow-400"
               >
-                <option value={10}>10</option>
-                <option value={25}>25</option>
-                <option value={50}>50</option>
+                {[10, 25, 50, 100, 250, 500, 1000].map((size) => (
+                  <option key={size} value={size}>{size}</option>
+                ))}
               </select>
             </div>
             <button 
