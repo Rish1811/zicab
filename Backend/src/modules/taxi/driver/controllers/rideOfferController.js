@@ -1,3 +1,5 @@
+import { recordAcceptEvidence } from '../../fraud/services/rideFraudService.js';
+import { getRequestClientIp } from '../../../../utils/clientIp.js';
 import { asyncHandler } from '../../../../utils/asyncHandler.js';
 import { Ride } from '../../user/models/Ride.js';
 import { Vehicle } from '../../admin/models/Vehicle.js';
@@ -192,6 +194,7 @@ export const answerRideOffer = asyncHandler(async (req, res) => {
 
   // Same path as the socket accept: first successful transaction wins.
   const ride = await acceptRideAssignment({ rideId, driverId });
+  await recordAcceptEvidence(ride._id, { driverId, ip: getRequestClientIp(req), userAgent: req.get('user-agent') });
   await notifyRideAccepted(ride);
   const fullRide = await getRideDetails(ride._id).catch(() => null);
   const payload = fullRide ? serializeRideRealtime(fullRide) : {

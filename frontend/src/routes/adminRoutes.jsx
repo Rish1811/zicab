@@ -136,6 +136,7 @@ import {
   AdminDriverChallenges,
   AdminDriverHours,
   AdminTestRides,
+  AdminSuspiciousRides,
   AdminOnMyWaySettings,
   AdminTipSettings,
   AdminRideVoiceSettings,
@@ -271,6 +272,7 @@ const adminRoutes = (
       <Route path="drivers/active" element={<AdminDriverList mode="active" />} />
       <Route path="drivers/hours" element={<AdminDriverHours />} />
       <Route path="drivers/test-rides" element={<AdminTestRides />} />
+      <Route path="drivers/suspicious-rides" element={<AdminSuspiciousRides />} />
       <Route path="drivers/create" element={<AdminDriverCreate />} />
       <Route path="drivers/edit/:id" element={<AdminDriverEdit />} />
       <Route path="drivers/:id" element={<AdminDriverDetails />} />

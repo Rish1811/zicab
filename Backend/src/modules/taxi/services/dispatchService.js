@@ -1,3 +1,4 @@
+import { getDriverIdsLinkedToRider } from '../fraud/services/rideFraudService.js';
 import { ApiError } from '../../../utils/ApiError.js';
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
@@ -262,11 +263,14 @@ const matchDispatchDrivers = async ({
   dispatchVehicleTypeIds,
   excludeDriverIds = [],
 }) => {
+  // Drivers with the rider's own phone number (or a pair an admin confirmed
+  // as fake) are never offered the ride.
+  const linkedDriverIds = await getDriverIdsLinkedToRider(ride.userId).catch(() => []);
   const sharedOptions = {
     maxDistance: radius,
     vehicleTypeId: ride.vehicleTypeId,
     vehicleTypeIds: dispatchVehicleTypeIds,
-    excludeDriverIds,
+    excludeDriverIds: [...excludeDriverIds, ...linkedDriverIds],
     dropCoords: ride.dropLocation?.coordinates || null,
     serviceType: ride.serviceType || 'ride',
   };

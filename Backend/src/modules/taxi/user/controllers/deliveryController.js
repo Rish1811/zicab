@@ -1,3 +1,5 @@
+import { recordBookingEvidence } from '../../fraud/services/rideFraudService.js';
+import { getRequestClientIp } from '../../../../utils/clientIp.js';
 import {
   createDeliveryRecord,
   getActiveDeliveryForIdentity,
@@ -23,6 +25,8 @@ export const createDelivery = async (req, res) => {
     paymentMethod,
     parcel,
   });
+
+  await recordBookingEvidence(delivery?.rideId, { ip: getRequestClientIp(req), userAgent: req.get('user-agent') });
 
   res.status(201).json({
     success: true,

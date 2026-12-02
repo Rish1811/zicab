@@ -1,3 +1,5 @@
+import { getRequestClientIp } from '../../../../utils/clientIp.js';
+import { recordAcceptEvidence, recordBookingEvidence } from '../../fraud/services/rideFraudService.js';
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import { ApiError } from '../../../../utils/ApiError.js';
@@ -352,6 +354,7 @@ export const createRide = async (req, res) => {
     stops,
   });
 
+  await recordBookingEvidence(ride._id, { ip: getRequestClientIp(req), userAgent: req.get('user-agent') });
   await startDispatchFlow(ride);
 
   res.status(201).json({
@@ -1506,6 +1509,8 @@ export const acceptRideBid = async (req, res) => {
     bidId: req.params.bidId,
     userId: req.auth.sub,
   });
+  // No driver address here (the rider accepts the bid); their position is kept.
+  await recordAcceptEvidence(ride._id, { driverId: ride.driverId?._id || ride.driverId });
 
   await notifyRideAccepted(ride);
 

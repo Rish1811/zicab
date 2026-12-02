@@ -13,6 +13,7 @@ import {
 import { applyDriverWalletAdjustment } from '../../driver/services/walletService.js';
 import { sendPushNotificationToEntities } from '../../services/pushNotificationService.js';
 import { Ride } from '../../user/models/Ride.js';
+import { NOT_FLAGGED } from '../../fraud/services/rideFraudService.js';
 import { DriverChallenge } from '../models/DriverChallenge.js';
 import { CHALLENGE_PROGRESS_STATUS, DriverChallengeProgress } from '../models/DriverChallengeProgress.js';
 
@@ -74,6 +75,8 @@ const tripsOnDay = async (driverIds, dateKey) => {
         status: 'completed',
         serviceType: { $in: TRIP_SERVICE_TYPES },
         completedAt: { $gte: istDayStart(dateKey), $lt: istDayEnd(dateKey) },
+        // A ride flagged as fake (fraud/services/rideFraudService.js) does not count.
+        ...NOT_FLAGGED,
       },
     },
     { $group: { _id: '$driverId', trips: { $sum: 1 } } },
@@ -173,6 +176,24 @@ export const runChallengeSweep = async () => {
       await DriverChallenge.updateOne({ _id: challenge._id }, { $set: { evaluatedThrough: dateKey } });
     }
   }
+};
+
+/// A flagged ride an admin cleared: judge its day again for every challenge
+/// whose period covers it and that has already judged that day (later days
+/// the sweep reaches on its own). Returns true when any day was judged.
+export const rejudgeChallengeDayForRide = async (ride) => {
+  if (!ride?.driverId || !ride?.completedAt) return false;
+  const dateKey = istDateKey(new Date(ride.completedAt).getTime());
+  const challenges = await DriverChallenge.find({
+    active: true,
+    startDate: { $lte: dateKey },
+    endDate: { $gte: dateKey },
+    evaluatedThrough: { $gte: dateKey },
+  });
+  for (const challenge of challenges) {
+    await evaluateChallengeDay(challenge, dateKey, { announce: false });
+  }
+  return challenges.length > 0;
 };
 
 let sweepTimer = null;

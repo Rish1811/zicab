@@ -1,3 +1,4 @@
+import { recordAcceptEvidence, recordBookingEvidence } from '../fraud/services/rideFraudService.js';
 import { Admin } from '../admin/models/Admin.js';
 import { createAdapter } from '@socket.io/redis-adapter';
 import { Server } from 'socket.io';
@@ -467,6 +468,7 @@ export const configureTaxiSocketServer = async (httpServer) => {
         });
 
         joinRideRoom(socket, ride._id);
+        await recordBookingEvidence(ride._id, { ip: getSocketClientIp(socket), userAgent: socket.handshake?.headers?.['user-agent'] });
         await startDispatchFlow(ride);
 
         socket.emit('rideCreated', {
@@ -499,6 +501,7 @@ export const configureTaxiSocketServer = async (httpServer) => {
 
         // First successful transaction wins; later accepts are rejected by the service layer.
         const ride = await acceptRideAssignment({ rideId, driverId: identity.sub });
+        await recordAcceptEvidence(ride._id, { driverId: identity.sub, ip: getSocketClientIp(socket), userAgent: socket.handshake?.headers?.['user-agent'] });
         joinRideRoom(socket, ride._id);
         await notifyRideAccepted(ride);
 

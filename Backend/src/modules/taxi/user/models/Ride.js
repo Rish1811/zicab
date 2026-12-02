@@ -710,6 +710,37 @@ const rideSchema = new mongoose.Schema(
       percent: { type: Number, default: 0, min: 0 },
       creditedAt: { type: Date, default: null },
     },
+    // Fake-ride check (fraud/services/rideFraudService.js): who booked and who
+    // accepted from where, and the score worked out when the ride completed.
+    // A flagged ride earns no cashback, challenge day or referral reward until
+    // an admin clears it.
+    fraud: {
+      booking: {
+        ip: { type: String, default: '' },
+        userAgent: { type: String, default: '' },
+        at: { type: Date, default: null },
+      },
+      accept: {
+        ip: { type: String, default: '' },
+        userAgent: { type: String, default: '' },
+        coordinates: { type: [Number], default: undefined },
+        at: { type: Date, default: null },
+      },
+      score: { type: Number, default: 0 },
+      level: { type: String, enum: ['none', 'watch', 'flagged'], default: 'none' },
+      flagged: { type: Boolean, default: false },
+      signals: {
+        type: [{ _id: false, code: String, points: Number, detail: String }],
+        default: undefined,
+      },
+      evaluatedAt: { type: Date, default: null },
+      review: {
+        status: { type: String, enum: ['pending', 'confirmed', 'cleared'], default: 'pending' },
+        note: { type: String, default: '' },
+        by: { type: String, default: '' },
+        at: { type: Date, default: null },
+      },
+    },
     // Old rides only: cashback taken off the fare at booking (no longer done).
     cashbackRedemption: {
       amount: { type: Number, default: 0, min: 0 },
@@ -845,6 +876,8 @@ const rideSchema = new mongoose.Schema(
 );
 
 rideSchema.index({ userId: 1, createdAt: -1 });
+// Admin > Suspicious Rides.
+rideSchema.index({ 'fraud.level': 1, completedAt: -1 }, { partialFilterExpression: { 'fraud.score': { $gt: 0 } } });
 rideSchema.index({ driverId: 1, createdAt: -1 });
 rideSchema.index({ status: 1, liveStatus: 1, scheduledAt: 1, createdAt: -1 });
 rideSchema.index({ driverId: 1, scheduledAt: 1, status: 1, liveStatus: 1 });

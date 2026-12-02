@@ -120,6 +120,8 @@ export const processRideCashback = async (ride) => {
   if (!ride?.userId || !ride?._id) return 'skipped';
   if (String(ride.status || '') !== RIDE_STATUS.COMPLETED) return 'skipped';
   if (ride.subscriptionUsage?.covered) return 'skipped';
+  // Held while the ride is flagged as fake; paid if an admin clears it.
+  if (ride.fraud?.flagged) return 'skipped';
   const settings = await getRewardSettings();
   const amount = computeRideCashback(ride.fare, settings);
   if (amount <= 0) return 'skipped';
@@ -161,8 +163,8 @@ const audienceFilter = (audience) =>
 // referral program). Drivers: every completed trip they drove counts as work.
 const countCompletedRides = (ownerId, audience = 'user') =>
   normalizeAudience(audience) === 'driver'
-    ? Ride.countDocuments({ driverId: ownerId, status: RIDE_STATUS.COMPLETED, serviceType: { $in: ['ride', 'intercity', 'parcel'] } })
-    : Ride.countDocuments({ userId: ownerId, status: RIDE_STATUS.COMPLETED, serviceType: { $in: ['ride', 'intercity'] } });
+    ? Ride.countDocuments({ driverId: ownerId, status: RIDE_STATUS.COMPLETED, serviceType: { $in: ['ride', 'intercity', 'parcel'] }, 'fraud.flagged': { $ne: true } })
+    : Ride.countDocuments({ userId: ownerId, status: RIDE_STATUS.COMPLETED, serviceType: { $in: ['ride', 'intercity'] }, 'fraud.flagged': { $ne: true } });
 
 // Rewards whose expiry has not passed (or that never expire).
 const notExpiredFilter = (now = new Date()) => ({

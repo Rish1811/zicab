@@ -30,6 +30,7 @@ import { resolveBiddingPolicy } from './biddingPolicyService.js';
 import { resolveRideRoute } from './routeService.js';
 import { normalizeStops, resolveBookingFare } from './rideFareService.js';
 import { recordOnMyWayUse } from '../onMyWay/services/onMyWayService.js';
+import { assertDriverMayTakeRide, evaluateCompletedRide } from '../fraud/services/rideFraudService.js';
 
 const clearUserActiveRideIfPresent = async (user) => {
   if (!user?.currentRideId) {
@@ -236,6 +237,7 @@ const processCompletedRideReferralReward = async (ride) => {
   const completedRideCount = await Ride.countDocuments({
     userId: ride.userId,
     status: RIDE_STATUS.COMPLETED,
+    'fraud.flagged': { $ne: true },
     serviceType: { $in: ['ride', 'intercity'] },
   });
 
@@ -305,6 +307,7 @@ const processCompletedDriverReferralReward = async (ride) => {
   const completedRideCount = await Ride.countDocuments({
     driverId: ride.driverId,
     status: RIDE_STATUS.COMPLETED,
+    'fraud.flagged': { $ne: true },
   });
 
   const requiredRideCount = Math.max(1, settings.rideCount || 1);
@@ -2087,6 +2090,9 @@ export const acceptRideAssignment = async ({ rideId, driverId }) => {
     throw new ApiError(409, 'Bidding rides must be won through bid acceptance');
   }
 
+  // A driver never takes a ride booked from their own number.
+  await assertDriverMayTakeRide({ userId: ride.userId, driverId });
+
   const driverVehicleFilter = await buildDriverVehicleAcceptFilter(ride);
   const driverFilter = {
     _id: driverId,
@@ -2349,8 +2355,13 @@ export const updateRideLifecycle = async ({ rideId, driverId, nextStatus, paymen
         });
     }
 
-    await processCompletedRideReferralReward(ride);
-    await processCompletedDriverReferralReward(ride);
+    // Fake-ride check. A flagged ride earns no referral reward, cashback or
+    // challenge day (fraud/services/rideFraudService.js).
+    const flaggedAsFake = await evaluateCompletedRide(ride);
+    if (!flaggedAsFake) {
+      await processCompletedRideReferralReward(ride);
+      await processCompletedDriverReferralReward(ride);
+    }
     // One of today's Ride On My Way uses.
     if (ride.onMyWay && ride.driverId) {
       await recordOnMyWayUse(ride.driverId).catch((error) => {
@@ -2534,6 +2545,8 @@ export const submitRideBid = async ({ rideId, driverId, bidFare }) => {
   if (!driver) {
     throw new ApiError(409, 'Driver is unavailable to bid on this ride');
   }
+
+  await assertDriverMayTakeRide({ userId: ride.userId, driverId });
 
   const blockedDriverIds = await getDriverIdsBlockedByUpcomingScheduledRides([driverId]);
   if (blockedDriverIds.has(String(driverId))) {
