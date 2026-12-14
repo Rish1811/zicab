@@ -488,6 +488,10 @@ export const getDrivers = asyncHandler(async (req, res) => {
   ok(res, await adminService.listDrivers(req.query, req.auth?.admin));
 });
 
+export const getDriversSummary = asyncHandler(async (req, res) => {
+  ok(res, await adminService.getDriversSummary(req.auth?.admin));
+});
+
 export const getDriverRatings = asyncHandler(async (req, res) =>
   ok(res, await adminService.listDriverRatings(req.query)),
 );
