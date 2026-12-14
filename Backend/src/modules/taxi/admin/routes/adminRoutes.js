@@ -116,6 +116,7 @@ import {
   resetDriverCancellationLimit,
   getDriverOnboarding,
   getDrivers,
+  getDriversSummary,
   getDriverRatings,
   getDriverRatingDetail,
   getNegativeBalanceDrivers,
@@ -329,6 +330,7 @@ adminRouter.get('/admin/users/:id/requests', getUserRequests);
 adminRouter.get('/admin/users/:id/wallet-history', getUserWalletHistory);
 
 adminRouter.get('/admin/drivers', getDrivers);
+adminRouter.get('/admin/drivers/summary', getDriversSummary);
 adminRouter.post('/admin/drivers/bulk-import', bulkImportDrivers);
 adminRouter.get('/admin/drivers/deleted', authenticate(['admin']), getDeletedDrivers);
 adminRouter.get('/admin/drivers/delete-requests', authenticate(['admin']), getDriverDeletionRequests);

@@ -60,6 +60,8 @@ export const adminService = {
     const params = new URLSearchParams({ page, limit, ...filters }).toString();
     return api.get(`/admin/drivers?${params}`);
   },
+  // Counts per vehicle group for the All Drivers cards.
+  getDriversSummary: () => api.get('/admin/drivers/summary'),
 
   bulkImportDrivers: (payload) => api.post('/admin/drivers/bulk-import', payload),
   getDriver: (id) => api.get(`/admin/drivers/${id}`),

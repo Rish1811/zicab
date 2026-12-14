@@ -2783,12 +2783,77 @@ const DRIVER_LIST_SELECT = [
   'isOnRide',
   'onlineSelfie',
   'location',
+  'locationUpdatedAt',
   'wallet',
   'approve',
   'status',
   'createdAt',
   'updatedAt',
 ].join(' ');
+
+/// A driver counts as online only while the app is really sending GPS: the
+/// isOnline flag stays true when a driver closes the app without going
+/// offline, and those "ghost" drivers are offline for every practical purpose
+/// (dispatch already skips them, see matchingService).
+const DRIVER_LIVE_GPS_MS = 3 * 60 * 1000;
+const driverGpsFreshSince = () => new Date(Date.now() - DRIVER_LIVE_GPS_MS);
+
+/// 'on_ride' | 'online' | 'offline' | 'pending' | 'disapproved'.
+const resolveDriverLiveStatus = (driver = {}) => {
+  const status = String(driver.status || '').toLowerCase();
+  if (status === 'disapproved') return 'disapproved';
+  if (driver.approve === false) return 'pending';
+  if (driver.isOnRide) return 'on_ride';
+  const gpsAt = driver.locationUpdatedAt ? new Date(driver.locationUpdatedAt).getTime() : 0;
+  if (driver.isOnline && gpsAt >= Date.now() - DRIVER_LIVE_GPS_MS) return 'online';
+  return 'offline';
+};
+
+/// Query clauses for the All Drivers page's Status filter.
+const driverLiveStatusClauses = (liveStatus) => {
+  const fresh = driverGpsFreshSince();
+  switch (String(liveStatus || '').toLowerCase()) {
+    case 'approved':
+      return [{ approve: true }];
+    case 'online':
+      return [{ approve: true, isOnline: true, isOnRide: { $ne: true }, locationUpdatedAt: { $gte: fresh } }];
+    case 'on_ride':
+      return [{ approve: true, isOnRide: true }];
+    case 'offline':
+      return [
+        { approve: true, isOnRide: { $ne: true } },
+        { $or: [{ isOnline: { $ne: true } }, { locationUpdatedAt: { $lt: fresh } }, { locationUpdatedAt: null }] },
+      ];
+    case 'pending':
+      return [{ approve: false, status: { $ne: 'disapproved' } }];
+    case 'disapproved':
+      return [{ status: 'disapproved' }];
+    default:
+      return [];
+  }
+};
+
+/// Start of "today" / "this week" / "this month" for the Added Date filter,
+/// in India time.
+const driverAddedSince = (range) => {
+  const IST_MS = 330 * 60 * 1000;
+  const now = Date.now();
+  const istMidnight = new Date(now + IST_MS);
+  istMidnight.setUTCHours(0, 0, 0, 0);
+  const todayStart = istMidnight.getTime() - IST_MS;
+  switch (String(range || '').toLowerCase()) {
+    case 'today': return new Date(todayStart);
+    case 'week': return new Date(todayStart - 6 * 86400000);
+    case 'month': return new Date(todayStart - 29 * 86400000);
+    case '90days': return new Date(todayStart - 89 * 86400000);
+    default: return null;
+  }
+};
+
+const toObjectIdList = (values = []) => values
+  .map((value) => String(value?._id || value || ''))
+  .filter((value) => mongoose.Types.ObjectId.isValid(value))
+  .map((value) => new mongoose.Types.ObjectId(value));
 
 const serializeDriverListItem = (driver) => ({
   _id: driver._id,
@@ -2848,6 +2913,8 @@ const serializeDriverListItem = (driver) => ({
   approve: Boolean(driver.approve),
   status: driver.status || (driver.approve ? 'approved' : 'pending'),
   active: driver.approve !== false && String(driver.status || '').toLowerCase() !== 'inactive',
+  location_updated_at: driver.locationUpdatedAt || null,
+  live_status: resolveDriverLiveStatus(driver),
   createdAt: driver.createdAt,
   updatedAt: driver.updatedAt,
 });
@@ -4586,16 +4653,40 @@ export const adjustUserWallet = async (id, payload = {}) => {
   return { balance: Number(nextBalance.toFixed(2)) };
 };
 
-export const listDrivers = async ({ page = 1, limit = 50, status, search, approve, isOnline } = {}, currentAdmin = null) => {
-  const safePage = Number(page) || 1;
-  const safeLimit = Number(limit) || 50;
+export const listDrivers = async (
+  { page = 1, limit = 50, status, search, approve, isOnline, vehicleType, liveStatus, serviceLocationId, addedRange } = {},
+  currentAdmin = null,
+) => {
+  const safePage = Math.max(1, Number(page) || 1);
+  const safeLimit = Math.min(1000, Math.max(1, Math.floor(Number(limit)) || 50));
   const start = (safePage - 1) * safeLimit;
 
+  if (String(vehicleType || '').toLowerCase() === 'bus') {
+    return listBusDriversForDriverPage({ page: safePage, limit: safeLimit, search, liveStatus, addedRange }, currentAdmin);
+  }
+
   const query = { deletedAt: null };
+  const andClauses = [];
   if (currentAdmin) {
     assertAdminPermission(currentAdmin, 'drivers.view', 'drivers');
     Object.assign(query, buildServiceLocationScopeQuery(currentAdmin));
   }
+
+  const normalizedVehicleType = String(vehicleType || '').trim().toLowerCase();
+  if (['auto', 'car', 'bike'].includes(normalizedVehicleType)) {
+    query.vehicleType = normalizedVehicleType;
+  }
+
+  if (serviceLocationId && mongoose.Types.ObjectId.isValid(String(serviceLocationId))) {
+    andClauses.push({ service_location_id: new mongoose.Types.ObjectId(String(serviceLocationId)) });
+  }
+
+  const addedSince = driverAddedSince(addedRange);
+  if (addedSince) {
+    query.createdAt = { $gte: addedSince };
+  }
+
+  andClauses.push(...driverLiveStatusClauses(liveStatus));
 
   if (status) {
     query.status = status;
@@ -4619,14 +4710,19 @@ export const listDrivers = async ({ page = 1, limit = 50, status, search, approv
     ];
   }
 
-  const total = await Driver.countDocuments(query);
+  if (andClauses.length) {
+    query.$and = andClauses;
+  }
 
-  const drivers = await Driver.find(query)
-    .select(DRIVER_LIST_SELECT)
-    .sort({ createdAt: -1 })
-    .skip(start)
-    .limit(safeLimit)
-    .lean();
+  const [total, drivers] = await Promise.all([
+    Driver.countDocuments(query),
+    Driver.find(query)
+      .select(DRIVER_LIST_SELECT)
+      .sort({ createdAt: -1 })
+      .skip(start)
+      .limit(safeLimit)
+      .lean(),
+  ]);
 
   const ownerIds = [
     ...new Set(
@@ -4643,7 +4739,15 @@ export const listDrivers = async ({ page = 1, limit = 50, status, search, approv
     ),
   ];
 
-  const [owners, serviceLocations] = await Promise.all([
+  const zoneIds = [
+    ...new Set(
+      drivers
+        .map((driver) => String(driver.zoneId || ''))
+        .filter(Boolean),
+    ),
+  ];
+
+  const [owners, serviceLocations, zones] = await Promise.all([
     ownerIds.length
       ? Owner.find({ _id: { $in: ownerIds } })
         .select('_id company_name owner_name name email mobile')
@@ -4654,7 +4758,11 @@ export const listDrivers = async ({ page = 1, limit = 50, status, search, approv
         .select('_id service_location_name name country')
         .lean()
       : [],
+    zoneIds.length
+      ? Zone.find({ _id: { $in: zoneIds } }).select('_id name').lean()
+      : [],
   ]);
+  const zoneMap = new Map(zones.map((zone) => [String(zone._id), zone]));
 
   const ownerMap = new Map(
     owners.map((owner) => [String(owner._id), owner]),
@@ -4669,6 +4777,7 @@ export const listDrivers = async ({ page = 1, limit = 50, status, search, approv
     service_location_id: driver.service_location_id
       ? serviceLocationMap.get(String(driver.service_location_id)) || driver.service_location_id
       : null,
+    zoneId: driver.zoneId ? zoneMap.get(String(driver.zoneId)) || driver.zoneId : null,
   }));
 
   return {
@@ -4679,6 +4788,155 @@ export const listDrivers = async ({ page = 1, limit = 50, status, search, approv
       total,
       last_page: Math.max(1, Math.ceil(total / safeLimit)),
     },
+  };
+};
+
+/// Bus drivers live in their own collection (ZI Bus) and have no online
+/// state. Shaped like the taxi rows so the All Drivers page can show them
+/// under its Bus tab.
+const listBusDriversForDriverPage = async ({ page, limit, search, liveStatus, addedRange } = {}, currentAdmin = null) => {
+  if (currentAdmin) {
+    assertAdminPermission(currentAdmin, 'drivers.view', 'drivers');
+  }
+  const query = {};
+  if (search) {
+    const regex = new RegExp(String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    query.$or = [{ name: regex }, { phone: regex }, { registrationNumber: regex }, { busName: regex }];
+  }
+  const filter = String(liveStatus || '').toLowerCase();
+  if (filter === 'approved') query.approve = true;
+  else if (filter === 'pending') Object.assign(query, { approve: false, status: { $ne: 'blocked' } });
+  else if (filter === 'disapproved') query.status = 'blocked';
+  else if (['online', 'offline', 'on_ride'].includes(filter)) query._id = { $in: [] };
+  const addedSince = driverAddedSince(addedRange);
+  if (addedSince) query.createdAt = { $gte: addedSince };
+
+  const [total, items] = await Promise.all([
+    BusDriver.countDocuments(query),
+    BusDriver.find(query).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+  ]);
+
+  return {
+    results: items.map((item) => {
+      const status = String(item.status || '').toLowerCase();
+      const route = [item.originCity, item.destinationCity].filter(Boolean).join(' → ');
+      return {
+        _id: item._id,
+        id: item._id,
+        is_bus_driver: true,
+        name: item.name || '',
+        phone: item.phone || '',
+        mobile: item.phone || '',
+        vehicle_type: 'bus',
+        vehicle_icon_type: 'bus',
+        vehicle_number: item.registrationNumber || '',
+        bus_name: item.busName || '',
+        bus_service_id: item.assignedBusServiceId || null,
+        zone_name: route || item.routeName || '',
+        service_location_name: item.operatorName || '',
+        approve: item.approve !== false,
+        status: item.status || 'approved',
+        live_status: status === 'blocked' ? 'disapproved' : item.approve === false ? 'pending' : 'active',
+        wallet_balance: 0,
+        createdAt: item.createdAt,
+      };
+    }),
+    paginator: {
+      current_page: page,
+      per_page: limit,
+      total,
+      last_page: Math.max(1, Math.ceil(total / limit)),
+    },
+  };
+};
+
+/// The four cards on the All Drivers page: per vehicle group, how many there
+/// are and where they stand right now.
+export const getDriversSummary = async (currentAdmin = null) => {
+  const scope = { deletedAt: null };
+  if (currentAdmin) {
+    assertAdminPermission(currentAdmin, 'drivers.view', 'drivers');
+    const scoped = buildServiceLocationScopeQuery(currentAdmin);
+    if (scoped.service_location_id?.$in) {
+      scope.service_location_id = { $in: toObjectIdList(scoped.service_location_id.$in) };
+    }
+  }
+  const fresh = driverGpsFreshSince();
+  const isApproved = { $eq: ['$approve', true] };
+  const isDisapproved = { $eq: ['$status', 'disapproved'] };
+  const count = (condition) => ({ $sum: { $cond: [condition, 1, 0] } });
+
+  const [rows, busRows, cities] = await Promise.all([
+    Driver.aggregate([
+      { $match: scope },
+      {
+        $group: {
+          _id: '$vehicleType',
+          total: { $sum: 1 },
+          active: count(isApproved),
+          pending: count({ $and: [{ $ne: ['$approve', true] }, { $not: [isDisapproved] }] }),
+          suspended: count(isDisapproved),
+          onRide: count({ $and: [isApproved, { $eq: ['$isOnRide', true] }] }),
+          online: count({
+            $and: [
+              isApproved,
+              { $or: [
+                { $eq: ['$isOnRide', true] },
+                { $and: [{ $eq: ['$isOnline', true] }, { $gte: ['$locationUpdatedAt', fresh] }] },
+              ] },
+            ],
+          }),
+        },
+      },
+    ]),
+    BusDriver.aggregate([
+      {
+        $group: {
+          _id: null,
+          total: { $sum: 1 },
+          active: count({ $and: [{ $ne: ['$approve', false] }, { $ne: ['$status', 'blocked'] }] }),
+          pending: count({ $and: [{ $eq: ['$approve', false] }, { $ne: ['$status', 'blocked'] }] }),
+          suspended: count({ $eq: ['$status', 'blocked'] }),
+        },
+      },
+    ]),
+    ServiceLocation.find(
+      scope.service_location_id ? { _id: scope.service_location_id } : {},
+    ).select('_id service_location_name name').sort({ name: 1 }).lean(),
+  ]);
+
+  const empty = { total: 0, active: 0, pending: 0, suspended: 0, online: 0, offline: 0, onRide: 0 };
+  const groups = { auto: { ...empty }, car: { ...empty }, bike: { ...empty } };
+  for (const row of rows) {
+    const key = String(row._id || '').toLowerCase();
+    if (!groups[key]) continue;
+    groups[key] = {
+      total: row.total,
+      active: row.active,
+      pending: row.pending,
+      suspended: row.suspended,
+      online: row.online,
+      onRide: row.onRide,
+      offline: Math.max(0, row.active - row.online),
+    };
+  }
+  const bus = busRows[0] || {};
+  groups.bus = {
+    total: bus.total || 0,
+    active: bus.active || 0,
+    pending: bus.pending || 0,
+    suspended: bus.suspended || 0,
+    // Bus drivers have no online/offline state.
+    online: null,
+    offline: null,
+    onRide: null,
+  };
+
+  return {
+    groups,
+    cities: cities.map((city) => ({ id: String(city._id), name: city.service_location_name || city.name || '' })),
+    liveGpsMinutes: DRIVER_LIVE_GPS_MS / 60000,
+    generatedAt: new Date(),
   };
 };
 
