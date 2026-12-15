@@ -59,6 +59,7 @@ const normalizeRow = (row = {}) => ({
   userPhone: row.user?.phone || row.userPhone || '',
   driverPhone: row.driver?.phone || row.driverPhone || '',
   vehicleNumber: row.driver?.vehicleNumber || '',
+  distanceKm: Number(row.distanceKm) > 0 ? Number(row.distanceKm) : null,
   fare: row.fare,
   scheduledAt: row.scheduledAt || null,
 });
@@ -109,6 +110,19 @@ const TripDetailsModal = ({ trip, onClose }) => {
                   <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-0.5">Drop Address</p>
                   <p className="text-[13px] font-semibold text-gray-900 break-words">{trip.dropAddress || '--'}</p>
                 </div>
+              </div>
+            </div>
+            <div className="col-span-2 flex items-center gap-3">
+              <div className="flex shrink-0 items-center" aria-hidden="true">
+                <MapPin size={18} className="text-sky-600" />
+                <span className="w-5 border-t-2 border-dashed border-gray-300" />
+                <MapPin size={18} className="text-emerald-600" />
+              </div>
+              <div>
+                <p className="text-[11px] uppercase tracking-wider font-bold text-gray-400 mb-0.5">Pickup to Drop Distance</p>
+                <p className="text-[15px] font-bold text-gray-900">
+                  {trip.distanceKm ? `${trip.distanceKm.toFixed(1)} km` : 'Not recorded'}
+                </p>
               </div>
             </div>
             {trip.scheduledAt ? (

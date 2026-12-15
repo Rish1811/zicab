@@ -7015,6 +7015,11 @@ const toAdminRideRow = (ride) => {
     dropAddress: ride.dropAddress || '',
     scheduledAt: ride.scheduledAt || null,
     bookingSource: ride.bookingSource || 'app',
+    // Pickup-to-drop road distance saved when the ride was booked; null when
+    // none was recorded, so the popup never claims a 0 km trip.
+    distanceKm: Number(ride.estimatedDistanceMeters) > 0
+      ? Math.round(Number(ride.estimatedDistanceMeters) / 100) / 10
+      : null,
     pickupLocation: ride.pickupLocation,
     dropLocation: ride.dropLocation,
     lastDriverLocation: ride.lastDriverLocation || null,
