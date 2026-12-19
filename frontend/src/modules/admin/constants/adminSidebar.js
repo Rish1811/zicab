@@ -23,7 +23,6 @@ import {
   TrendingUp,
   UserCog,
   Users,
-  UtensilsCrossed,
   Wallet,
 } from 'lucide-react';
 
@@ -118,18 +117,7 @@ export const ADMIN_SIDEBAR_SECTIONS = [
           { label: 'Booking Channels', path: '/admin/bus-service/channels', permission: 'bus_service.view' },
         ],
       },
-      {
-        icon: UtensilsCrossed,
-        label: 'Dhaba & Food',
-        subItems: [
-          { label: 'Dhaba Partners', path: '/admin/dhabas', permission: 'bus_service.view' },
-          { label: 'Pending Approvals', path: '/admin/dhabas/pending', permission: 'bus_service.view' },
-          { label: 'Rejected Applications', path: '/admin/dhabas/rejected', permission: 'bus_service.view' },
-          { label: 'Food Categories', path: '/admin/dhabas/food-categories', permission: 'bus_service.view' },
-          { label: 'Food Orders', path: '/admin/dhabas/orders', permission: 'bus_service.view' },
-          { label: 'Payouts & Commission', path: '/admin/dhabas/payouts', permission: 'bus_service.view' },
-        ],
-      },
+      // 'Dhaba & Food' is hidden on this site (asked 2026-12-19); zicab.in keeps it. Its pages still work by address.
       {
         icon: Share2,
         label: 'Car Pooling',
