@@ -2552,13 +2552,21 @@ const DriverHome = () => {
                                     transition={{ duration: 0.24, ease: 'easeInOut' }}
                                     className="overflow-hidden px-5 pb-5"
                                 >
-                                    <div className="grid grid-cols-4 gap-2">
+                                    <div className="grid grid-cols-3 gap-3">
                                         <div className="flex flex-col items-center">
                                             <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
                                                 <IndianRupee size={18} strokeWidth={2.5} />
                                             </div>
                                             <span className="text-[14px] font-black text-slate-900">{formatSummaryMoney(todaySummary.earnings)}</span>
                                             <span className="text-[9px] font-bold uppercase tracking-tight text-slate-400">Earnings</span>
+                                        </div>
+
+                                        <div className="flex flex-col items-center">
+                                            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+                                                <IndianRupee size={18} strokeWidth={2.5} />
+                                            </div>
+                                            <span className="text-[14px] font-black text-slate-900">{formatSummaryMoney(walletSummary.balance)}</span>
+                                            <span className="text-[9px] font-bold uppercase tracking-tight text-slate-400">Wallet</span>
                                         </div>
 
                                         <div className="flex flex-col items-center">
