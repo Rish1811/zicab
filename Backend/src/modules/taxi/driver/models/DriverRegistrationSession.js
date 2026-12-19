@@ -43,6 +43,18 @@ const driverRegistrationSessionSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    // Ids this number held before it asked for another OTP. Only ids that had
+    // passed their own OTP are kept, so that phone can finish signing up.
+    previousSessions: {
+      type: [
+        {
+          _id: false,
+          registrationId: { type: String, required: true },
+          verifiedAt: { type: Date, required: true },
+        },
+      ],
+      default: [],
+    },
     personal: {
       fullName: { type: String, default: '' },
       email: { type: String, default: '' },
@@ -123,6 +135,7 @@ const driverRegistrationSessionSchema = new mongoose.Schema(
 );
 
 driverRegistrationSessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+driverRegistrationSessionSchema.index({ 'previousSessions.registrationId': 1 });
 
 export const DriverRegistrationSession =
   mongoose.models.TaxiDriverRegistrationSession ||

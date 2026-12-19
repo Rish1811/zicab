@@ -41,6 +41,7 @@ import { applyDriverWalletAdjustment } from './walletService.js';
 
 const OTP_TTL_MS = 10 * 60 * 1000;
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_PREVIOUS_SESSIONS = 5;
 const DRIVER_NAME_REGEX = /^[A-Za-z]+(?:[ .'-][A-Za-z]+)*$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // Indian registration formats:
@@ -529,13 +530,18 @@ const normalizeStoredDocument = (value) => {
   };
 };
 
+// When the caller's own id passed OTP. A caller on an earlier id was verified
+// under that id; this is never written to the session, because that would also
+// verify the newer id, which still has to pass its own OTP.
+const getVerifiedAt = (session) => session.$locals?.previousSession?.verifiedAt || session.otpVerifiedAt;
+
 const publicSessionPayload = (session, debugOtp = null) => ({
-  registrationId: session.registrationId,
+  registrationId: session.$locals?.previousSession?.registrationId || session.registrationId,
   phone: session.phone,
   role: session.role,
   roleConfirmed: session.roleConfirmed !== false,
   status: session.status,
-  otpVerified: Boolean(session.otpVerifiedAt),
+  otpVerified: Boolean(getVerifiedAt(session)),
   documentsUploaded: Object.keys(session.documents || {}).filter((key) => Boolean(session.documents?.[key])),
   employeeCode: session.employeeCode || '',
   debugOtp,
@@ -569,7 +575,21 @@ const getSession = async (registrationId, phone = '') => {
     ? { registrationId: String(registrationId) }
     : { phone: normalizePhone(phone) };
 
-  const session = await DriverRegistrationSession.findOne(query).select('+otpHash +personal.passwordHash');
+  let session = await DriverRegistrationSession.findOne(query).select('+otpHash +personal.passwordHash');
+
+  // The number asked for another OTP after this id was verified, which gave the
+  // session a new id. Let the verified phone carry on instead of stranding it.
+  if (!session && registrationId) {
+    session = await DriverRegistrationSession.findOne({
+      'previousSessions.registrationId': String(registrationId),
+    }).select('+otpHash +personal.passwordHash');
+
+    if (session) {
+      session.$locals.previousSession = session.previousSessions.find(
+        (item) => item.registrationId === String(registrationId),
+      );
+    }
+  }
 
   if (!session) {
     throw new ApiError(404, 'Registration session not found');
@@ -735,6 +755,19 @@ export const startDriverOnboarding = async ({ phone, role }) => {
   const now = Date.now();
   const registrationId = crypto.randomUUID();
 
+  const currentSession = await DriverRegistrationSession.findOne({ phone: normalizedPhone })
+    .select('registrationId otpVerifiedAt previousSessions expiresAt')
+    .lean();
+  const currentSessionIsLive = currentSession && new Date(currentSession.expiresAt).getTime() > now;
+  const previousSessions = currentSessionIsLive ? [...(currentSession.previousSessions || [])] : [];
+
+  if (currentSessionIsLive && currentSession.otpVerifiedAt) {
+    previousSessions.push({
+      registrationId: currentSession.registrationId,
+      verifiedAt: currentSession.otpVerifiedAt,
+    });
+  }
+
   const session = await DriverRegistrationSession.findOneAndUpdate(
     { phone: normalizedPhone },
     {
@@ -746,6 +779,7 @@ export const startDriverOnboarding = async ({ phone, role }) => {
       otpHash: hashOtp(otp),
       otpExpiresAt: new Date(now + OTP_TTL_MS),
       otpVerifiedAt: null,
+      previousSessions: previousSessions.slice(-MAX_PREVIOUS_SESSIONS),
       expiresAt: new Date(now + SESSION_TTL_MS),
     },
     { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true },
@@ -801,7 +835,7 @@ export const verifyDriverOtp = async ({ registrationId, phone, otp }) => {
 export const setDriverOnboardingRole = async ({ registrationId, phone, role }) => {
   const session = await getSession(registrationId, phone);
 
-  if (!session.otpVerifiedAt) {
+  if (!getVerifiedAt(session)) {
     throw new ApiError(400, 'Verify OTP before selecting a role');
   }
 
@@ -993,7 +1027,7 @@ export const saveDriverPersonalDetails = async ({ registrationId, phone, fullNam
   const session = await getSession(registrationId, phone);
   const isOwner = String(session.role || '').toLowerCase() === 'owner';
 
-  if (!session.otpVerifiedAt) {
+  if (!getVerifiedAt(session)) {
     throw new ApiError(400, 'Verify OTP before continuing');
   }
 
@@ -1308,7 +1342,7 @@ export const completeDriverOnboarding = async ({ registrationId, phone, document
     };
   }
 
-  if (!session.otpVerifiedAt) {
+  if (!getVerifiedAt(session)) {
     throw new ApiError(400, 'Verify OTP before submission');
   }
 
@@ -1362,7 +1396,7 @@ export const completeDriverOnboarding = async ({ registrationId, phone, document
         onboarding: {
           registrationId: session.registrationId,
           role: normalizedRole,
-          verifiedAt: session.otpVerifiedAt,
+          verifiedAt: getVerifiedAt(session),
           submittedAt,
           personal: {
             fullName: session.personal.fullName,
@@ -1421,7 +1455,7 @@ export const completeDriverOnboarding = async ({ registrationId, phone, document
         onboarding: {
           registrationId: session.registrationId,
           role: normalizedRole,
-          verifiedAt: session.otpVerifiedAt,
+          verifiedAt: getVerifiedAt(session),
           submittedAt,
           personal: {
             fullName: session.personal.fullName,
@@ -1509,7 +1543,7 @@ export const completeDriverOnboarding = async ({ registrationId, phone, document
         onboarding: {
           registrationId: session.registrationId,
           role: normalizedRole,
-          verifiedAt: session.otpVerifiedAt,
+          verifiedAt: getVerifiedAt(session),
           submittedAt,
           personal: {
             fullName: session.personal.fullName,
@@ -1671,7 +1705,7 @@ export const completeDriverOnboarding = async ({ registrationId, phone, document
       user_snapshot: {
         source: 'owner_onboarding',
         registrationId: session.registrationId,
-        verifiedAt: session.otpVerifiedAt,
+        verifiedAt: getVerifiedAt(session),
         submittedAt,
         location: serviceLocationCoordinates ? toPoint(serviceLocationCoordinates, 'location') : null,
         zoneId: zone?._id || null,
@@ -1754,7 +1788,7 @@ export const completeDriverOnboarding = async ({ registrationId, phone, document
     onboarding: {
       registrationId: session.registrationId,
       role: session.role,
-      verifiedAt: session.otpVerifiedAt,
+      verifiedAt: getVerifiedAt(session),
       submittedAt,
       personal: {
         fullName: session.personal.fullName,
