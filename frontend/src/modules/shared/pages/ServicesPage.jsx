@@ -79,7 +79,7 @@ const ServicesPage = () => {
               <div className="aspect-[16/10] w-full rounded-2xl overflow-hidden bg-slate-900">
                 <img
                   src={servicesHeroImg}
-                  alt="Appzeto 24 Premium Transport Services"
+                  alt="Appzeto Premium Transport Services"
                   className="w-full h-full object-cover opacity-95"
                 />
               </div>

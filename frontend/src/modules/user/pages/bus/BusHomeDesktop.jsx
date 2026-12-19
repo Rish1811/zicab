@@ -112,7 +112,7 @@ const BusHomeDesktop = ({
           <Link to="/" className="zbd-brand">
             <img src={logo} alt="" />
             <span>
-              <strong>ZI <em>CAB</em></strong>
+              <strong>Appzeto</strong>
               <small>Your Ride. Our Priority.</small>
             </span>
           </Link>
