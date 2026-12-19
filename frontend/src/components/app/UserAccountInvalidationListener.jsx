@@ -61,6 +61,38 @@ const UserAccountInvalidationListener = () => {
     };
   }, [location.pathname, navigate]);
 
+  // Admin pages. By the time 'app:auth-stale' fires, axiosInstance has already
+  // removed the rejected token, and an expired token carries no role, so the
+  // only reliable sign is that no admin token is left. 'storage' covers signing
+  // out in another tab.
+  useEffect(() => {
+    const isProtectedAdminRoute =
+      /^\/admin(\/|$)/.test(location.pathname) &&
+      !location.pathname.startsWith('/admin/login');
+
+    if (!isProtectedAdminRoute) {
+      return undefined;
+    }
+
+    const returnToLogin = () => {
+      if (localStorage.getItem('adminToken')) return;
+      socketService.disconnect();
+      navigate('/admin/login', { replace: true });
+    };
+
+    const handleStorage = (event) => {
+      if (event.key === 'adminToken' || event.key === null) returnToLogin();
+    };
+
+    window.addEventListener('app:auth-stale', returnToLogin);
+    window.addEventListener('storage', handleStorage);
+
+    return () => {
+      window.removeEventListener('app:auth-stale', returnToLogin);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, [location.pathname, navigate]);
+
   return null;
 };
 

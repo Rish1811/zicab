@@ -18,6 +18,8 @@ const ScrollToTop = () => {
       // Reset internal scroll container scroll heights
       const scrollableContainers = document.querySelectorAll('.overflow-y-auto, [class*="overflow-y-auto"], .overflow-y-scroll, .no-scrollbar');
       scrollableContainers.forEach((container) => {
+        // Menus that stay on screen between pages (the admin sidebar) keep their place.
+        if (container.closest('[data-keep-scroll]')) return;
         container.scrollTop = 0;
       });
     };

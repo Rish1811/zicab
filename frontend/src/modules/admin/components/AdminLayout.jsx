@@ -317,6 +317,33 @@ const SidebarItem = ({ icon, label, path, isCollapsed, sidebarTextColor, unreadC
   </NavLink>
 );
 
+// Opening a group closes the one that was open, which would shift the whole
+// menu. Hold the clicked heading where it is while that animates (0.2s).
+// ResizeObserver runs before paint, so the correction is never seen.
+let releaseHold = null;
+const holdInPlace = (element) => {
+  releaseHold?.();
+  const menu = element?.closest('[data-keep-scroll]');
+  if (!menu || typeof ResizeObserver === 'undefined') return;
+  const top = element.getBoundingClientRect().top;
+  const observer = new ResizeObserver(() => {
+    const shift = element.getBoundingClientRect().top - top;
+    if (element.isConnected && Math.abs(shift) >= 1) menu.scrollTop += shift;
+  });
+  const stop = () => {
+    observer.disconnect();
+    clearTimeout(timer);
+    menu.removeEventListener('wheel', stop);
+    menu.removeEventListener('touchmove', stop);
+    releaseHold = null;
+  };
+  const timer = setTimeout(stop, 1000);
+  releaseHold = stop;
+  menu.addEventListener('wheel', stop, { passive: true });
+  menu.addEventListener('touchmove', stop, { passive: true });
+  Array.from(menu.children).forEach((section) => observer.observe(section));
+};
+
 const SidebarGroup = ({
   icon,
   label,
@@ -335,7 +362,8 @@ const SidebarGroup = ({
   const isExpanded = forceOpen || isOpen;
   const unreadCount = subItems.reduce((sum, item) => sum + getSidebarItemCount(item, unreadCountsByPath), 0);
 
-  const toggleGroup = () => {
+  const toggleGroup = (event) => {
+    holdInPlace(event.currentTarget);
     setExpandedGroups((current) => {
       if (current.includes(groupKey)) {
         return current.filter((key) => key !== groupKey);
@@ -456,7 +484,8 @@ const NestedGroup = ({
   const isExpanded = forceOpen || isOpen;
   const unreadCount = subItems.reduce((sum, item) => sum + getSidebarItemCount(item, unreadCountsByPath), 0);
 
-  const toggleGroup = () => {
+  const toggleGroup = (event) => {
+    holdInPlace(event.currentTarget);
     setExpandedGroups((current) => {
       if (current.includes(groupKey)) {
         return current.filter((key) => key !== groupKey);
@@ -1341,7 +1370,7 @@ const AdminLayout = () => {
             </button>
           </div>
 
-          <nav className="no-scrollbar mt-0 flex-1 space-y-4 overflow-y-auto px-3 pb-10 scroll-smooth">
+          <nav data-keep-scroll className="no-scrollbar [overflow-anchor:none] mt-0 flex-1 space-y-4 overflow-y-auto px-3 pb-10">
             {sidebarSections.map((section) => (
               <div key={section.title} className="space-y-1">
                 {!isCollapsed && (
